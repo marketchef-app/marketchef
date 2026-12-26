@@ -74,7 +74,7 @@ function asegurarIndiceCompSuper() {
     if (!p || !p.precio || p.precio <= 0 || !idx[p.supermercado]) continue;
     const sec = normC(p.seccion || "");
     const pn = normC(p.producto);
-    if (SECCIONES_PROHIBIDAS.test(sec) || PALABRAS_TRAMPA.test(pn)) continue;
+    if (typeof estadoComp !== 'undefined' && estadoComp.modo === 'receta' && (SECCIONES_PROHIBIDAS.test(sec) || PALABRAS_TRAMPA.test(pn))) continue;
 
     const toks = extraerClavesIngrediente(pn);
     if (!toks.length) continue;
@@ -213,6 +213,7 @@ function abrirModalElegirMiRecetaComp() {
 }
 
 function seleccionarRecetaParaComparar(r) {
+  if (typeof window.__mcIdxComp !== "undefined") window.__mcIdxComp = null;
   estadoComp = { modo: "receta", recetaId: r.id, recetaTitulo: r.titulo, cestaProd: [], items: [], fijados: {}, excluidos: {} };
   document.getElementById("bloqueCompOpcionesReceta").style.display = "block";
   document.getElementById("bloqueBuscadorCompProductos").style.display = "none";
@@ -255,6 +256,7 @@ function recalcularItemsDesdeRecetaComp() {
   renderizarRankingComp();
 }
 function activarModoCompProductos() {
+  if (typeof window.__mcIdxComp !== "undefined") window.__mcIdxComp = null;
   if (estadoComp.modo !== "productos") {
     estadoComp = { modo: "productos", recetaId: "", recetaTitulo: "", cestaProd: [], items: [], fijados: {}, excluidos: {} };
   }
@@ -333,7 +335,7 @@ function abrirCambioProductoComp(itemIdx, sup) {
   const item = estadoComp.items.find(x => x.idx === itemIdx); if (!item) return;
   const claveFij = sup + "_" + itemIdx;
   const todosSup = (typeof productos !== "undefined" ? productos : [])
-    .filter(p => p && p.supermercado === sup && p.precio > 0 && !SECCIONES_PROHIBIDAS.test(normC(p.seccion || "")))
+    .filter(p => p && p.supermercado === sup && p.precio > 0 && (typeof estadoComp === 'undefined' || estadoComp.modo !== 'receta' || !SECCIONES_PROHIBIDAS.test(normC(p.seccion || ""))))
     .sort((a, b) => a.precio - b.precio);
 
   const b = document.getElementById("modalRecetaBody"); if (!b) return;
