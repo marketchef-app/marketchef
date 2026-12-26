@@ -31,7 +31,7 @@ def _normalizar_seccion(texto_categoria):
         return "Limpieza y Hogar"
     if any(k in t for k in ("higiene", "cuidado", "cosmét", "cosmet", "baño")):
         return "Cuidado Personal"
-    if any(k in t for k in ("mascota", "perro", "gato")):
+    if any(k in t for k in ("mascota", "perro", "gato", "jabon", "colonia", "perfume", "laca", "maquillaje", "fregona", "estropajo", "bayeta", "carne", "pescado", "queso", "yogur", "vino", "cerveza", "chocolate")):
         return "Mascotas"
     if any(k in t for k in ("bebé", "bebe", "infantil", "pañal")):
         return "Bebé"
@@ -48,8 +48,9 @@ def _es_alimentacion_o_super(item):
 
 def _buscar_productos_en_objeto(obj, encontrados):
     if isinstance(obj, dict):
-        if (obj.get("itemId") or obj.get("productId") or obj.get("code")) and isinstance(obj.get("keyfacts"), dict) and (obj["keyfacts"].get("title") or obj["keyfacts"].get("fullTitle")):
-            encontrados.append(obj)
+        cand = obj.get("gridbox", {}).get("data") if isinstance(obj.get("gridbox"), dict) else obj
+        if isinstance(cand, dict) and (cand.get("itemId") or cand.get("productId") or cand.get("code")) and (cand.get("fullTitle") or cand.get("title") or (isinstance(cand.get("keyfacts"), dict) and (cand["keyfacts"].get("title") or cand["keyfacts"].get("fullTitle")))):
+            encontrados.append(cand)
         for v in obj.values():
             _buscar_productos_en_objeto(v, encontrados)
     elif isinstance(obj, list):
@@ -65,7 +66,7 @@ def _procesar_item_lidl(item, ids_vistos, productos_lidl):
         return False
 
     kf = item.get("keyfacts") or {}
-    nombre = re.sub(r"\s+", " ", kf.get("title") or kf.get("fullTitle") or "").strip()
+    nombre = re.sub(r"\s+", " ", item.get("fullTitle") or item.get("title") or kf.get("title") or kf.get("fullTitle") or "").strip()
     if not nombre:
         return False
 
@@ -248,11 +249,11 @@ def extraer_lidl(max_paginas=18):
         "frutos secos", "nueces", "almendras", "anacardos", "pistachos", "patatas fritas",
         "pizza", "lasana", "croquetas", "helado", "detergente", "suavizante", "lavavajillas",
         "lejia", "limpiador", "papel higienico", "papel cocina", "servilletas",
-        "gel", "champu", "desodorante", "pasta dientes", "crema", "panales", "perro", "gato"
+        "gel", "champu", "desodorante", "pasta dientes", "crema", "panales", "perro", "gato", "jabon", "colonia", "perfume", "laca", "maquillaje", "fregona", "estropajo", "bayeta", "carne", "pescado", "queso", "yogur", "vino", "cerveza", "chocolate"
     ]
     nuevos_api = 0
     for q in terminos_busqueda:
-        for offset in (0, 48, 96):
+        for offset in (0, 48, 96, 144, 192):
             api_url = f"{DOMINIO}/q/api/search?q={quote(q)}&assortment=ES&locale=es_ES&version=v2.0.0&fetchsize=48&offset={offset}"
             try:
                 r_api = sesion.get(api_url, timeout=12)
