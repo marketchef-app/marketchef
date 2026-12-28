@@ -428,6 +428,57 @@
     gap: 8px !important;
   }
 </style>
+<style id="cssFilaFiltrosProd3">
+#filaFiltrosProd3 {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  grid-column: 1 / -1 !important;
+  margin-top: 2px !important;
+}
+#filaFiltrosProd3 > #filtroSuper {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 6px 4px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 9px !important;
+  background: #dbeafe !important;
+  border: 1px solid #93c5fd !important;
+  color: #1e3a8a !important;
+}
+#filaFiltrosProd3 > #btnSoloFrescosProd {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  padding: 6px 7px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 9px !important;
+  background: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+  color: #166534 !important;
+  white-space: nowrap !important;
+}
+#filaFiltrosProd3 > #btnSoloFrescosProd.activo {
+  background: #86efac !important;
+  border-color: #16a34a !important;
+}
+#filaFiltrosProd3 > #ordenPrecio {
+  flex: 1.2 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 6px 4px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 9px !important;
+  background: #e5e7eb !important;
+  border: 1px solid #d1d5db !important;
+  color: #1f2937 !important;
+}
+</style>
 </head>
 <body>
 
@@ -485,14 +536,17 @@
                 </div>
             </div>
             <div class="filtros-productos-linea">
-                <select id="filtroSuper" aria-label="Supermercado">
+                <div id="filaFiltrosProd3">
+        <select id="filtroSuper" aria-label="Supermercado">
                     <option value="TODOS">Todos los súper</option>
                 </select>
-                <select id="ordenPrecio" aria-label="Orden">
+        <button type="button" id="btnSoloFrescosProd" onclick="window.__mcSoloFrescos=!window.__mcSoloFrescos;this.classList.toggle('activo',window.__mcSoloFrescos);this.textContent=window.__mcSoloFrescos?'🥬 Frescos ✕':'🥬 Frescos';this.style.background=window.__mcSoloFrescos?'#86efac':'#dcfce7';this.style.borderColor=window.__mcSoloFrescos?'#16a34a':'#86efac';renderizar();" style="flex:0 0 auto;padding:7px 7px;border-radius:10px;border:1px solid #86efac;background:#dcfce7;color:#166534;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">🥬 Frescos</button>
+        <select id="ordenPrecio" aria-label="Orden">
                     <option value="ASC" selected>Precio: menor a mayor</option>
                     <option value="DESC">Precio envase: mayor a menor</option>
                     <option value="UNIT_ASC">Precio/kg o L: menor a mayor</option>
                 </select>
+    </div>
             </div>
         </div>
         <div class="comparativa-bar" id="comparativaBar"></div>
@@ -1191,7 +1245,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261227");
+                const res = await fetch(ruta + "?v=20261228c");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1217,7 +1271,7 @@
 
     async function cargarCatalogoProgresivo() {
         try {
-            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261227");
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261228c");
             const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
             if (!entradas.length) throw new Error("Sin manifest");
 
@@ -1233,7 +1287,7 @@
 
             entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
             const primero = entradas[0];
-            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261227");
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261228c");
             if (Array.isArray(dataIni)) {
                 productos = dataIni;
                 document.getElementById("badgeSuper").textContent = productos.length;
@@ -1244,7 +1298,7 @@
             const restantes = entradas.slice(1);
             setTimeout(async () => {
                 const lotes = await Promise.all(
-                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261227").catch(() => []))
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261228c").catch(() => []))
                 );
                 const extras = lotes.flat().filter(Boolean);
                 if (extras.length) {
@@ -1279,14 +1333,14 @@
             document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261227b")
-            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261227b", "recetas_cocina.json"]));
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261228c")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261228c", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
             filtrarRecetas();
         } else {
-            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261227b";
+            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261228c";
         }
     }
 
@@ -1671,11 +1725,55 @@
     "alubia": ["faba", "fabes", "judia"],
     "judia": ["alubia", "faba", "fabes"]
   };
+  if (res.has("carne") || res.has("carnes")) ["carne","carnes","solomillo","solomillos","lomo","lomos","lomo alto","lomo bajo","lomo embuchado","cinta de lomo","tapa","babilla","cadera","tapilla","redondo","contra","aguja","morcillo","jarrete","carrillera","carrilleras","carrillada","carrilladas","entrana","falda","rabo","secreto","presa","pluma","lagarto","costillar","costilla","costillas","panceta","codillo","jamon","paleta","cordero","cabrito","pollo","pavo","gallina","codorniz","codornices","perdiz","perdices","liebre","venado","potro","caballo","ternera","vacuno","buey","cerdo","iberico","chuleton","entrecot","churrasco","pechuga","pechugas","muslo","muslos","contramuslo","contramuslos","alitas","magro","conejo"].forEach(c => res.add(c));
+  if (res.has("pescado") || res.has("pescados")) ["pescado","pescados","sardina","sardinas","boqueron","boquerones","anchoa","anchoas","jurel","jureles","chicharro","chicharros","atun","bonito","salmon","salmones","arenque","arenques","pez espada","emperador","anguila","anguilas","merluza","merluzas","pescadilla","pescadillas","bacalao","bacalaos","lenguado","lenguados","gallo","gallos","rape","rapes","rodaballo","rodaballos","besugo","besugos","abadejo","abadejos","dorada","doradas","lubina","lubinas","gallineta","gallinetas","trucha","truchas","caballa","caballas","melva","corvina","rosada","mero","halibut","panga","fletan"].forEach(p => res.add(p));
+  if (res.has("marisco") || res.has("mariscos")) ["marisco","mariscos","gamba","gambas","gambita","gambitas","gambon","gambones","langostino","langostinos","langosta","langostas","camaron","camarones","carabinero","carabineros","bogavante","bogavantes","centollo","centollos","necora","necoras","buey de mar","cangrejo","cangrejos","percebe","percebes","almeja","almejas","mejillon","mejillones","berberecho","berberechos","navaja","navajas","vieira","vieiras","zamburina","zamburinas","ostra","ostras","coquina","coquinas","chirla","chirlas","cigala","cigalas"].forEach(m => res.add(m));
   [...res].forEach(v => { if (sin[v]) sin[v].forEach(s => res.add(s)); });
   return [...res];
 };
+
+window.__mcSoloFrescos = false;
+window.mcEsProductoFresco = function(p) {
+  const sec = normTextoBusqueda((p.seccion || "") + " " + (p.categoria || ""));
+  const nom = p._normBusq || normTextoBusqueda(p.producto || "");
+  if (/(bebida|zumo|refresco|lacteo|yogur|dulce|limpieza|droguer|perfumer|congelad)/.test(sec)) return false;
+  if (/\b(zumo|nectar|refresco|bebida|batido|brik|lata|botella|isotonic|yogur|helado|mermelada|infusion|caramelo|sabor|aroma|fregasuelos|ambientador|suavizante|detergente|gel|champu|colonia)\b/.test(nom)) return false;
+  if (/(fruta|verdura|fresc|carnic|pescad|hortaliza)/.test(sec)) return true;
+  return true;
+};
+window.mcQueryBuscaFresco = function(palabras) {
+  if (!palabras || !palabras.length) return false;
+  const frescos = new Set(["limon","limones","lima","limas","naranja","naranjas","mandarina","mandarinas","uva","uvas","platano","platanos","banana","manzana","manzanas","pera","peras","fresa","fresas","kiwi","kiwis","aguacate","aguacates","melon","sandia","pina","melocoton","cereza","cerezas","ciruela","ciruelas","calabacin","calabacines","tomate","tomates","patata","patatas","cebolla","cebollas","ajo","ajos","zanahoria","zanahorias","pimiento","pimientos","pepino","pepinos","lechuga","espinaca","espinacas","brocoli","coliflor","berenjena","berenjenas","champinon","champinones","seta","setas","judia","judias","acelga","acelgas","puerro","puerros","apio","calabaza","pollo","ternera","vacuno","cerdo","pavo","cordero","conejo","merluza","salmon","atun","bacalao","sardina","boqueron","gamba","langostino","mejillon","calamar","sepia","dorada","lubina"]);
+  return palabras.some(w => frescos.has(w) || (window.mcVariantesTermino && window.mcVariantesTermino(w).some(v => frescos.has(v))));
+};
+window.__mcVarCache = Object.create(null);
+window.__mcRxCache = Object.create(null);
+window.__mcTokCache = Object.create(null);
 window.mcCoincideTerminoProd = function(nombreNorm, pal) {
-  return window.mcVariantesTermino(pal).some(v => contienePalabraCompleta(nombreNorm, v));
+  let vars = window.__mcVarCache[pal];
+  if (!vars) {
+    vars = window.mcVariantesTermino(pal);
+    window.__mcVarCache[pal] = vars;
+  }
+  let tokSet = window.__mcTokCache[nombreNorm];
+  if (!tokSet) {
+    tokSet = new Set(nombreNorm.split(/[^a-z0-9]+/));
+    window.__mcTokCache[nombreNorm] = tokSet;
+  }
+  for (let i = 0; i < vars.length; i++) {
+    const v = vars[i];
+    if (v.indexOf(" ") === -1) {
+      if (tokSet.has(v)) return true;
+    } else {
+      let rx = window.__mcRxCache[v];
+      if (!rx) {
+        rx = new RegExp("(?:^|[^a-z0-9])" + v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:$|[^a-z0-9])");
+        window.__mcRxCache[v] = rx;
+      }
+      if (rx.test(nombreNorm)) return true;
+    }
+  }
+  return false;
 };
     function renderizar() {
         const valorRaw = document.getElementById("buscador").value.trim();
@@ -1692,6 +1790,7 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
             const coincideTexto = palabras.every(pal => window.mcCoincideTerminoProd(nombreNorm, pal));
             const sinExcluidas = exclProd.length === 0 || !exclProd.some(ex => contienePalabraCompleta(nombreNorm, ex));
             const coincideSuper = sinExcluidas && (window.__mcSupersSel ? window.__mcSupersSel.includes(p.supermercado) : (superSeleccionado === "TODOS" || p.supermercado === superSeleccionado));
+            if (window.__mcSoloFrescos && !window.mcEsProductoFresco(p)) return false;
             if (coincideLetraA && coincideTexto && coincideSuper) {
                 p._relevancia = calcularRelevancia(nombreNorm, palabras);
                 return true;
@@ -1703,16 +1802,33 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
 
         if (orden === "DEFECTO" && palabras.length > 0) filtrados.sort((a, b) => b._relevancia - a._relevancia);
         else if (orden === "DEFECTO" && filtroInicialLetraAProductos) filtrados.sort((a, b) => (a.producto || "").localeCompare(b.producto || "", "es"));
-        else if (orden === "ASC") filtrados.sort((a, b) => a.precio - b.precio);
+        else if (orden === "ASC") {
+            const prioFresco = window.mcQueryBuscaFresco(palabras);
+            filtrados.sort((a, b) => {
+                if (prioFresco) {
+                    const fa = window.mcEsProductoFresco(a) ? 0 : 1;
+                    const fb = window.mcEsProductoFresco(b) ? 0 : 1;
+                    if (fa !== fb) return fa - fb;
+                }
+                return a.precio - b.precio;
+            });
+        }
         else if (orden === "DESC") filtrados.sort((a, b) => b.precio - a.precio);
         else if (orden === "UNIT_ASC") filtrados.sort((a, b) => (a.precio_unidad || 99999) - (b.precio_unidad || 99999));
 
         const sufijoLetraA = (filtroInicialLetraAProductos && !valorRaw) ? " (empiezan por A)" : "";
-        document.getElementById("contadorResultados").textContent = `Mostrando ${Math.min(filtrados.length, 150)} de ${filtrados.length} productos${sufijoLetraA}`;
+        const elCnt = document.getElementById("contadorResultados");
+        if (window.__mcSoloFrescos) {
+            elCnt.innerHTML = `Mostrando ${Math.min(filtrados.length, 150)} de ${filtrados.length} productos · <span onclick="document.getElementById('btnSoloFrescosProd').click()" style="color:#15803d;font-weight:700;text-decoration:underline;cursor:pointer;">🥬 Solo frescos activo (quitar ✕)</span>`;
+        } else {
+            elCnt.textContent = `Mostrando ${Math.min(filtrados.length, 150)} de ${filtrados.length} productos${sufijoLetraA}`;
+        }
         contenedor.innerHTML = "";
 
         if (filtrados.length === 0) {
-            contenedor.innerHTML = "<p>No se encontraron productos con esa búsqueda.</p>";
+            contenedor.innerHTML = window.__mcSoloFrescos
+                ? `<p>No hay productos frescos para esta búsqueda. <button type="button" onclick="document.getElementById('btnSoloFrescosProd').click()" style="margin-left:6px;padding:5px 10px;border-radius:8px;border:1px solid #16a34a;background:#dcfce7;color:#166534;font-weight:700;cursor:pointer;">Ver todos los productos ✕</button></p>`
+                : "<p>No se encontraron productos con esa búsqueda.</p>";
             return;
         }
         filtrados.slice(0, 150).forEach(p => {
@@ -2550,8 +2666,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261227d"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261227bf"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261228c"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261228c"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -3157,7 +3273,7 @@ document.addEventListener("click", function (e) {
   }, true);
 })();
 </script>
-<script src="comparar_super.js?v=20261227"></script>
+<script src="comparar_super.js?v=20261228c"></script>
 <script>
 (function(){
   window.__mcTabAntesAyuda = null;
