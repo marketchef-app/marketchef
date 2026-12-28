@@ -45,7 +45,13 @@ def _seccion_desde_ruta(ruta):
         return "Limpieza y Hogar"
     if "cuidado" in r or "higiene" in r or "cosmet" in r:
         return "Cuidado Personal"
-    if "postre" in r or "dulce" in r or "moser" in r or "turron" in r or "panettone" in r or "roscon" in r or "polvoron" in r or "pan" in r:
+    if "bebe" in r or "infantil" in r or "panal" in r:
+        return "Bebé"
+    if "mascota" in r or "perro" in r or "gato" in r:
+        return "Mascotas"
+    if "cafe" in r or "cacao" in r or "infusion" in r:
+        return "Bebidas"
+    if "desayuno" in r or "galleta" in r or "bolleria" in r or "chocolate" in r or "postre" in r or "dulce" in r or "moser" in r or "turron" in r or "panettone" in r or "roscon" in r or "polvoron" in r or "pan" in r:
         return "Panadería y Dulces"
     return "Despensa"
 
@@ -59,7 +65,7 @@ def _es_ruta_valida(href):
 
 
 def _descubrir_rutas():
-    rutas = ["/ofertas.html", "/productos.html"]
+    rutas = ["/ofertas.html", "/productos.html", "/productos/fruta-y-verdura.html", "/productos/carne-fresca.html", "/productos/pescado-y-marisco.html", "/productos/congelados.html"]
     semillas = ["/ofertas.html", "/productos.html", "/"]
 
     # Nivel 1: descubrir categorías principales desde portada, ofertas y productos
@@ -99,7 +105,32 @@ def _descubrir_rutas():
         except Exception:
             pass
 
-    return subrutas[:220]
+    # Nivel 3 y sitemap oficial de Aldi para capturar todas las subcategorias de frescos
+    for ruta_sub in list(subrutas):
+        if any(k in ruta_sub for k in ("fruta", "verdura", "carne", "pescado", "fresc", "congelad", "lacteo", "queso", "charcut")):
+            try:
+                r3 = requests.get(DOMINIO + ruta_sub, impersonate="chrome", timeout=15)
+                if r3.status_code == 200:
+                    s3 = BeautifulSoup(r3.text, "html.parser")
+                    for a in s3.find_all("a", href=True):
+                        href = a["href"]
+                        if _es_ruta_valida(href):
+                            p3 = urlparse(href).path
+                            if p3.endswith(".html") and p3 not in subrutas:
+                                subrutas.append(p3)
+                time.sleep(0.08)
+            except Exception:
+                pass
+    try:
+        r_sm = requests.get(DOMINIO + "/sitemap.xml", impersonate="chrome", timeout=15)
+        if r_sm.status_code == 200:
+            for loc in re.findall(r"<loc>(https?://[^<]+/productos/[^<]+\.html)</loc>", r_sm.text):
+                p_sm = urlparse(loc).path
+                if _es_ruta_valida(p_sm) and p_sm not in subrutas:
+                    subrutas.append(p_sm)
+    except Exception:
+        pass
+    return subrutas[:450]
 
 
 def extraer_aldi():

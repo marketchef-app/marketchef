@@ -191,7 +191,7 @@ def extraer_alcampo(pasos_scroll=30):
         print(f"Total categorías a explorar: {len(rutas)}")
 
         # Asegurar búsquedas específicas de condimentos y especias que suelen quedar al fondo
-        consultas_extra = ["pimenton", "pimienta", "especias", "oregano", "comino"]
+        consultas_extra = ["pimenton", "pimienta", "especias", "oregano", "comino", "lubina", "dorada", "salmon", "merluza", "bacalao", "rape", "gambas", "langostinos", "calamar", "pulpo", "sepia", "boqueron", "sardina", "pescadilla"]
         for q in consultas_extra:
             try:
                 page.goto(f"{BASE_URL}/search?q={q}", wait_until="domcontentloaded", timeout=20000)
@@ -204,7 +204,7 @@ def extraer_alcampo(pasos_scroll=30):
                 pass
 
         # Asegurar búsquedas específicas de condimentos y especias que suelen quedar al fondo
-        consultas_extra = ["pimenton", "pimienta", "especias", "oregano", "comino"]
+        consultas_extra = ["pimenton", "pimienta", "especias", "oregano", "comino", "lubina", "dorada", "salmon", "merluza", "bacalao", "rape", "gambas", "langostinos", "calamar", "pulpo", "sepia", "boqueron", "sardina", "pescadilla"]
         for q in consultas_extra:
             try:
                 page.goto(f"{BASE_URL}/search?q={q}", wait_until="domcontentloaded", timeout=20000)
