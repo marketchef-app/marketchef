@@ -89,6 +89,11 @@ def actualizar_supermercados():
 def limpiar_texto_receta(txt):
     if not isinstance(txt, str):
         return txt
+    if re.search(r"https?://", txt, flags=re.IGNORECASE) or re.match(r"^(\d+\.\s*)?(En\s*\|?\s*)?\[.+\]\(.*\)$", txt.strip(), flags=re.IGNORECASE):
+        return ""
+    txt = re.sub(r"^\d+\.\s*", "", txt.strip())
+    txt = re.sub(r"^#+\s*", "", txt).strip()
+    txt = re.sub(r"\[([^\]]+)\]\(https?://[^\)]+\)", r"\1", txt)
     txt = re.sub(r"\bdi[cr]e[cr]to\s+al\s+paladar\b[:\-\s]*", "", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bcount\b", "", txt, flags=re.IGNORECASE)
     for _p, _r in [(r"\btablespoons?\b", "cucharadas"), (r"\bteaspoons?\b", "cucharaditas"), (r"\bcups?\b", "tazas"), (r"\bcloves?\b", "dientes"), (r"\bpinch(?:es)?\b", "pizca"), (r"\bslices?\b", "rebanadas"), (r"\bpieces?\b", "trozos"), (r"\bcans?\b", "latas"), (r"\bsprigs?\b", "ramitas"), (r"\bleaves\b", "hojas")]: txt = re.sub(_p, _r, txt, flags=re.IGNORECASE)
