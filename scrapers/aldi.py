@@ -58,15 +58,30 @@ def _seccion_desde_ruta(ruta):
 
 def _es_ruta_valida(href):
     low = href.lower()
-    if "/productos/" not in low:
+    if not any(pref in low for pref in ("/productos/", "/gama-gourmet/", "/ofertas")):
         return False
-    excluir = ("/juguetes", "/bazar", "/marcas.html", "/especial-", "/hogar-y-textil", "/bricolaje", "/deporte", "/moda")
+    excluir = ("/juguetes", "/bazar", "/hogar-y-textil", "/bricolaje", "/deporte", "/moda", "/folleto")
     return not any(x in low for x in excluir)
 
 
 def _descubrir_rutas():
-    rutas = ["/ofertas.html", "/productos.html", "/productos/fruta-y-verdura.html", "/productos/carne-fresca.html", "/productos/pescado-y-marisco.html", "/productos/congelados.html"]
-    semillas = ["/ofertas.html", "/productos.html", "/"]
+    rutas = [
+        "/ofertas.html",
+        "/productos.html",
+        "/gama-gourmet.html",
+        "/productos/fruta-y-verdura.html",
+        "/productos/carne-fresca.html",
+        "/productos/pescado.html",
+        "/productos/pescado-y-marisco.html",
+        "/productos/congelados.html",
+        "/productos/dulces-de-navidad.html",
+        "/productos/productos-gourmet.html",
+        "/productos/marcas/special.html",
+        "/productos/marcas/milsani.html",
+        "/productos/marcas/bio.html",
+        "/productos/marcas/moser-roth.html"
+    ]
+    semillas = ["/ofertas.html", "/productos.html", "/gama-gourmet.html", "/"]
 
     # Nivel 1: descubrir categorías principales desde portada, ofertas y productos
     for semilla in semillas:
@@ -88,7 +103,7 @@ def _descubrir_rutas():
 
     # Nivel 2: entrar en las categorías descubiertas para capturar subcategorías de alimentación
     subrutas = list(rutas)
-    for ruta_cat in rutas[2:35]:
+    for ruta_cat in rutas[2:80]:
         try:
             r = requests.get(DOMINIO + ruta_cat, impersonate="chrome", timeout=15)
             if r.status_code != 200:
@@ -124,13 +139,22 @@ def _descubrir_rutas():
     try:
         r_sm = requests.get(DOMINIO + "/sitemap.xml", impersonate="chrome", timeout=15)
         if r_sm.status_code == 200:
-            for loc in re.findall(r"<loc>(https?://[^<]+/productos/[^<]+\.html)</loc>", r_sm.text):
-                p_sm = urlparse(loc).path
-                if _es_ruta_valida(p_sm) and p_sm not in subrutas:
-                    subrutas.append(p_sm)
+            xmls = [r_sm.text]
+            for sub_sm in re.findall(r"<loc>(https?://[^<]+sitemap[^<]*\.xml)</loc>", r_sm.text):
+                try:
+                    r_sub = requests.get(sub_sm, impersonate="chrome", timeout=15)
+                    if r_sub.status_code == 200:
+                        xmls.append(r_sub.text)
+                except Exception:
+                    pass
+            for xml_txt in xmls:
+                for loc in re.findall(r"<loc>(https?://[^<]+\.html)</loc>", xml_txt):
+                    p_sm = urlparse(loc).path
+                    if _es_ruta_valida(p_sm) and p_sm not in subrutas:
+                        subrutas.append(p_sm)
     except Exception:
         pass
-    return subrutas[:450]
+    return subrutas[:650]
 
 
 def extraer_aldi():
