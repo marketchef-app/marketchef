@@ -75,6 +75,11 @@ def limpiar_ingrediente(txt):
 
 def limpiar_paso(texto):
     t = texto.strip()
+    if re.search(r"https?://", t, flags=re.IGNORECASE) or re.match(r"^(\d+\.\s*)?(En\s*\|?\s*)?\[.+\]\(.*\)$", t, flags=re.IGNORECASE):
+        return ""
+    t = re.sub(r"^\d+\.\s*", "", t)
+    t = re.sub(r"^#+\s*", "", t).strip()
+    t = re.sub(r"\[([^\]]+)\]\(https?://[^\)]+\)", r"\1", t)
     for patron in RELLENO:
         t = re.sub(patron, "", t, flags=re.IGNORECASE)
 
