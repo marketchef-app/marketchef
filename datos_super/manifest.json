@@ -1,1 +1,33 @@
-{"Ahorramas":{"archivo":"datos_super/ahorramas.json","productos":7018},"Alcampo":{"archivo":"datos_super/alcampo.json","productos":4757},"Aldi":{"archivo":"datos_super/aldi.json","productos":2568},"Carrefour":{"archivo":"datos_super/carrefour.json","productos":3019},"Dia":{"archivo":"datos_super/dia.json","productos":5540},"El Corte Inglés":{"archivo":"datos_super/el_corte_ingles.json","productos":8055},"Lidl":{"archivo":"datos_super/lidl.json","productos":767},"Mercadona":{"archivo":"datos_super/mercadona.json","productos":4248}}
+{
+  "Ahorramas": {
+    "archivo": "datos_super/ahorramas.json",
+    "productos": 6972
+  },
+  "Alcampo": {
+    "archivo": "datos_super/alcampo.json",
+    "productos": 4757
+  },
+  "Aldi": {
+    "archivo": "datos_super/aldi.json",
+    "productos": 2619
+  },
+  "Carrefour": {
+    "archivo": "datos_super/carrefour.json",
+    "productos": 2991
+  },
+  "Dia": {
+    "archivo": "datos_super/dia.json",
+    "productos": 5589
+  },
+  "El Corte Inglés": {
+    "archivo": "datos_super/el_corte_ingles.json",
+    "productos": 8097
+  },
+  "Mercadona": {
+    "archivo": "datos_super/mercadona.json",
+    "productos": 2736
+  },
+  "version": "20261230b",
+  "total": 37271,
+  "fecha": "2026-12-30"
+}
