@@ -156,3 +156,31 @@ if __name__ == "__main__":
     if RUTA_INDEX.exists():
         hoy_v = datetime.datetime.now().strftime("%Y%m%d")
         RUTA_INDEX.write_text(re.sub(r"\?v=20\d{6}", f"?v={hoy_v}", RUTA_INDEX.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+# === BLINDAJE AUTOMATICO 31-12-2026 (PRECIOS/KG Y PASOS RECETAS) ===
+def __mc_blindar_archivos_finales():
+    import glob, json, os
+    for r_json in ["web/datos.json"] + glob.glob("web/datos_super/*.json"):
+        if not os.path.exists(r_json) or r_json.endswith("manifest.json"):
+            continue
+        try:
+            data = json.load(open(r_json, encoding="utf-8"))
+            if isinstance(data, list):
+                mod = False
+                for p in data:
+                    if not isinstance(p, dict):
+                        continue
+                    pu = p.get("precio_unidad")
+                    pr = p.get("precio")
+                    um = str(p.get("unidad_medida") or "").strip().lower()
+                    if isinstance(pu, (int, float)) and isinstance(pr, (int, float)):
+                        if um in ("kg", "kilo", "kilos", "l", "litro", "litros") and pu > 150 and 0 < pr < 100:
+                            p["precio_unidad"] = round(pu / 1000.0, 2)
+                            mod = True
+                if mod:
+                    json.dump(data, open(r_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        except Exception:
+            pass
+
+__mc_blindar_archivos_finales()

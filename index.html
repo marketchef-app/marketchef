@@ -787,22 +787,17 @@
         </div>
     </section>
 </div>
-<aside class="panel-cesta" id="panelCesta">
-    <div>
-        <div class="cesta-header">
-            <h2 style="margin:0; font-size:16px;">🛒 Carrito activo (<span id="cuentaCestaPanel">0</span>)</h2>
+<aside class="panel-cesta" id="panelCesta" style="justify-content:flex-start;">
+    <div style="position:sticky; top:-14px; background:#ffffff; z-index:10; padding:10px 0 8px 0; margin:-14px 0 8px 0; border-bottom:2px solid #e2e8f0;">
+        <div class="cesta-header" style="position:static; margin-bottom:7px; padding-bottom:7px;">
+            <h2 style="margin:0; font-size:15.5px;">🛒 Carrito activo (<span id="cuentaCestaPanel">0</span>)</h2>
             <div class="cesta-header-btns">
                 <button class="btn-vaciar-top" onclick="vaciarCesta()" title="Borrar todos los productos">🗑️ Vaciar carrito</button>
                 <button class="btn-ocultar-top" onclick="cerrarPanelCesta()" title="Ocultar ventana">Ocultar</button>
             </div>
         </div>
-        <div id="avisoDespensaPanel"></div>
-        
-        <div id="listaCestaPanel"></div>
-    </div>
-    <div style="border-top:2px solid #e2e8f0; padding-top:10px; margin-top:10px;">
-        <div style="margin:6px 0 8px 0;">
-            <button type="button" onclick="toggleFormManualCesta()" style="width:100%;padding:7px 10px;border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left;">➕ Añadir producto manual (no en catálogo)</button>
+        <div style="margin:0 0 6px 0;">
+            <button type="button" onclick="toggleFormManualCesta()" style="width:100%;padding:6px 9px;border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;text-align:left;">➕ Añadir producto manual (no en catálogo)</button>
             <div id="formManualCestaBox" style="display:none;margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
                 <div style="display:flex;gap:5px;margin-bottom:6px;">
                     <input type="text" id="manualCestaNombre" placeholder="Nombre del producto..." style="flex:1;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;">
@@ -820,7 +815,7 @@
                         <option value="Carrefour">CAR · Carrefour</option>
                         <option value="Dia">DIA · Dia</option>
                         <option value="El Corte Inglés">ECI · El Corte Inglés</option>
-                        <option value="Lidl">LID · Lidl</option>
+                        
                         <option value="Mercadona">MER · Mercadona</option>
                         <option value="Otro supermercado">OTR · Otro súper</option>
                     </select>
@@ -828,15 +823,15 @@
                 </div>
             </div>
         </div>
-        <button class="btn-azul" style="margin-top:0; background:#16a34a;" onclick="preguntarManualAntesDeFinalizar()">✅ Finalizar compra y guardar ticket</button>
-        <div class="barra-cesta-acciones">
-            <button type="button" onclick="enviarCestaWhatsApp()" class="btn-wa-cesta">📲 WhatsApp</button>
-            <button type="button" onclick="copiarCestaTexto()" class="btn-copiar-cesta">📋 Copiar</button>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:nowrap;">
+            <button type="button" onclick="preguntarManualAntesDeFinalizar()" style="flex:1 1 auto; min-width:0; padding:7px 6px; border:none; background:#16a34a; color:#fff; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="Finalizar compra y guardar ticket">✅ Finalizar y guardar ticket</button>
+            <button type="button" onclick="enviarCestaWhatsApp()" class="btn-wa-cesta" style="flex:0 0 auto; width:auto; padding:7px 7px; font-size:11px;">📲 WhatsApp</button>
+            <button type="button" onclick="copiarCestaTexto()" class="btn-copiar-cesta" style="flex:0 0 auto; width:auto; padding:7px 7px; font-size:11px;">📋 Copiar</button>
         </div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn-vaciar-top" style="flex:1; padding:9px;" onclick="vaciarCesta()">🗑️ Vaciar carrito</button>
-            <button class="btn-ocultar-top" style="flex:1; padding:9px;" onclick="cerrarPanelCesta()">Ocultar</button>
-        </div>
+    </div>
+    <div>
+        <div id="avisoDespensaPanel"></div>
+        <div id="listaCestaPanel"></div>
     </div>
 </aside>
 
@@ -934,8 +929,11 @@
             abierto = true;
             const bg = asegurarModal();
             bg.querySelector("#mcModalAvisoTexto").textContent = cola.shift();
+            const btn = bg.querySelector("#mcModalAvisoBtn");
+            btn.textContent = window.__mcTextoBtnAviso || "Aceptar";
+            window.__mcTextoBtnAviso = "";
             bg.style.display = "flex";
-            bg.querySelector("#mcModalAvisoBtn").focus();
+            btn.focus();
         }
 
         function cerrar() {
@@ -1297,7 +1295,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261230c");
+                const res = await fetch(ruta + "?v=20261231c");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1307,7 +1305,7 @@
     async function fetchJsonConCache(url) {
         try {
             if ("caches" in window) {
-                const cache = await caches.open("marketchef-datos-20261222");
+                const cache = await caches.open("marketchef-datos-20261231c");
                 const hit = await cache.match(url);
                 if (hit) return await hit.json();
                 const res = await fetch(url);
@@ -1323,7 +1321,7 @@
 
     async function cargarCatalogoProgresivo() {
         try {
-            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261230c");
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261231c");
             const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
             if (!entradas.length) throw new Error("Sin manifest");
 
@@ -1339,7 +1337,7 @@
 
             entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
             const primero = entradas[0];
-            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261230c");
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261231c");
             if (Array.isArray(dataIni)) {
                 productos = dataIni;
                 document.getElementById("badgeSuper").textContent = productos.length;
@@ -1350,7 +1348,7 @@
             const restantes = entradas.slice(1);
             setTimeout(async () => {
                 const lotes = await Promise.all(
-                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261230c").catch(() => []))
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261231c").catch(() => []))
                 );
                 const extras = lotes.flat().filter(Boolean);
                 if (extras.length) {
@@ -1385,14 +1383,14 @@
             document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261230c")
-            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261230c", "recetas_cocina.json"]));
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261231c")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261231c", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
             filtrarRecetas();
         } else {
-            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261230c";
+            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261231c";
         }
     }
 
@@ -1967,11 +1965,16 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         actualizarCestaUI();
     }
 
-    function agregarItemUnificado({ clave, nombre, supermercado, precio, seccion, origen, unidad, zona }) {
+    function agregarItemUnificado({ clave, nombre, supermercado, precio, precio_unidad, unidad_medida, seccion, origen, unidad, zona }) {
         const idNorm = normalizar(clave);
         const existente = cesta.find(item => item.clave === idNorm);
         if (existente) {
             existente.cantidad += 1;
+            if (precio > 0 && !existente.precio) existente.precio = precio;
+            if (precio_unidad > 0 && !existente.precio_unidad) {
+                existente.precio_unidad = precio_unidad;
+                existente.unidad_medida = unidad_medida || "";
+            }
             if (origen && !existente.origenes.includes(origen)) existente.origenes.push(origen);
         } else {
             cesta.push({
@@ -1979,6 +1982,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
                 nombre,
                 supermercado: supermercado || "",
                 precio: precio || 0,
+                precio_unidad: precio_unidad || 0,
+                unidad_medida: unidad_medida || "",
                 seccion: seccion || "",
                 cantidad: 1,
                 unidad: unidad || "ud",
@@ -2091,6 +2096,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
             nombre: prod.producto,
             supermercado: prod.supermercado,
             precio: prod.precio,
+            precio_unidad: prod.precio_unidad || 0,
+            unidad_medida: prod.unidad_medida || "",
             seccion: prod.seccion,
             origen: "🛒 " + prod.supermercado
         });
@@ -2184,7 +2191,20 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
     function ajustarCantidadCesta(idx,d){const it=cesta[idx];if(!it)return;const p=(it.unidad==="g"||it.unidad==="ml")?50:1;const n=+(Number(it.cantidad||1)+d*p).toFixed(2);if(n<=0)cesta.splice(idx,1);else it.cantidad=n;if(typeof guardarCesta==="function")guardarCesta();else if(typeof actualizarCestaUI==="function")actualizarCestaUI();}
     function editarCantidadCestaDirecta(idx){const it=cesta[idx];if(!it)return;const v=prompt(`Cantidad para "${it.nombre}" (${it.unidad||"ud"}):`,String(it.cantidad||1));if(v===null)return;const n=parseFloat(v.replace(",","."));if(isNaN(n)||n<=0){alert("Cantidad no válida.");return;}it.cantidad=+n.toFixed(2);if(typeof guardarCesta==="function")guardarCesta();else if(typeof actualizarCestaUI==="function")actualizarCestaUI();}
     function obtenerSiglaSuperCesta(s){if(!s)return"";const m={"Ahorramas":"AHO","Alcampo":"ALC","Aldi":"ALD","Carrefour":"CAR","Dia":"DIA","El Corte Inglés":"ECI","Lidl":"LID","Mercadona":"MER","Otro supermercado":"OTR"};return m[s]||s.slice(0,3).toUpperCase();}
-    function construirHtmlItems(){if(cesta.length===0)return"<p style='color:#64748b;font-size:13px;'>Tu carrito está vacío.</p>";return cesta.map((it,i)=>{const orig=Array.isArray(it.origenes)?it.origenes:[];const nR=orig.filter(o=>o.startsWith("🍲")).length;let tO="Productos";if(orig.includes("✍️ Manual"))tO="Manual";else if(orig.includes("🥫 Despensa"))tO="Despensa";else if(nR===1)tO="1 receta";else if(nR>1)tO=`${nR} recetas`;const sg=obtenerSiglaSuperCesta(it.supermercado);const bS=sg?`<span style="display:inline-block;background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:10px;padding:1px 5px;border-radius:4px;margin-right:4px;">${sg}</span>`:"";const cT=`${it.cantidad||1}${it.unidad&&it.unidad!=="ud"?" "+it.unidad:""}`;return`<div class="cesta-item" style="gap:6px;align-items:center;"><div style="flex:1;min-width:0;"><div onclick="alert(this.title)" title="${(it.nombre||"").replace(/"/g,"&quot;")}" style="font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">${it.nombre}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${bS}${tO}</div></div><div style="display:flex;align-items:center;gap:3px;flex-shrink:0;"><button type="button" onclick="ajustarCantidadCesta(${i},-1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">−</button><button type="button" onclick="editarCantidadCestaDirecta(${i})" style="min-width:32px;height:24px;padding:0 5px;border:1px solid #e2e8f0;background:#fff;border-radius:5px;font-size:11.5px;font-weight:800;color:#0f172a;cursor:pointer;">${cT}</button><button type="button" onclick="ajustarCantidadCesta(${i},1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">+</button></div><button type="button" onclick="eliminarItemCesta(${i})" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">🗑️</button></div>`;}).join("");}
+    window.__mcDetalleCestaCache = Object.create(null);
+    function obtenerPesoMedioIngrediente(nombre, unidadMedida) {
+        const n = normTextoBusqueda(nombre || "");
+        const u = normTextoBusqueda(unidadMedida || "");
+        const esLiq = (u === "l" || u === "litro" || u === "litros" || u === "ml");
+        if (esLiq) return { factor: 0.1, etiqueta: "100 ml" };
+        if (/\b(ajo|ajos)\b/.test(n)) return { factor: 0.05, etiqueta: "50 g" };
+        if (/\b(perejil|cilantro|albahaca|hierbabuena|menta|eneldo|cebollino|romero|tomillo)\b/.test(n)) return { factor: 0.03, etiqueta: "30 g" };
+        if (/\b(pimienta|pimenton|comino|oregano|curcuma|curry|canela|nuez moscada|clavo|azafran|especia)\b/.test(n)) return { factor: 0.01, etiqueta: "10 g" };
+        if (/\b(pollo|contramuslo|contramuslos|pechuga|muslo|alitas|costilla|costillas|cerdo|ternera|vacuno|morcillo|jarrete|carrillera|carrillada|solomillo|lomo|entrecot|chuleton|carne|cordero|conejo|pavo|merluza|salmon|bacalao|dorada|lubina|rape|pescado|gamba|langostino|calamar|pulpo|sepia|mejillon)\b/.test(n)) return { factor: 0.25, etiqueta: "250 g" };
+        return { factor: 0.1, etiqueta: "100 g" };
+    }
+    function mostrarDetalleItemCesta(idx){const it=cesta[idx];if(!it)return;const esProdCatalogo=Boolean(it.supermercado);let pr=Number(it.precio)||0;let prRef=Number(it.precio_unidad)||0;let uMed=it.unidad_medida||"";if((!pr||!prRef)&&Array.isArray(productos)&&productos.length){const kCache=(it.supermercado||"REC")+"|"+(it.nombre||"")+"|"+productos.length;let hit=window.__mcDetalleCestaCache[kCache];if(hit===undefined){asegurarIndicesSuper();const pals=obtenerPalabrasClave(it.nombre);hit=null;if(pals.length){const supers=it.supermercado?[it.supermercado]:Object.keys(window.__mcIndicePalabras||{});const esHierbaFresca=!esProdCatalogo&&/\b(perejil|cilantro|albahaca|hierbabuena|menta|eneldo|cebollino|romero|tomillo)\b/.test(normTextoBusqueda(it.nombre));const buscaFresco=!esProdCatalogo&&(esHierbaFresca||(window.mcQueryBuscaFresco&&window.mcQueryBuscaFresco(pals)));let mejor=null;let mejorEsFresco=false;for(let s=0;s<supers.length;s++){const dic=window.__mcIndicePalabras[supers[s]];if(!dic)continue;const arr=dic[pals[0]]||[];for(let j=0;j<arr.length;j++){const p=arr[j];if(esHierbaFresca&&/\b(bote|molido|seco|liofilizado|troceado|frasco|especia|pan|rallado|tostado|salsa|pesto|aceite|mantequilla)\b/.test(p._normBusq))continue;if(pals.length>1){let ok=true;for(let w=1;w<pals.length;w++){if(!p._normBusq.includes(pals[w])){ok=false;break;}}if(!ok)continue;}const pFresco=buscaFresco?window.mcEsProductoFresco(p):false;if(!mejor||(pFresco&&!mejorEsFresco)||(pFresco===mejorEsFresco&&p.precio<mejor.precio)){mejor=p;mejorEsFresco=pFresco;}}}hit=mejor;}window.__mcDetalleCestaCache[kCache]=hit;}if(hit){if(!pr&&Number(hit.precio)>0)pr=Number(hit.precio);if(!prRef&&Number(hit.precio_unidad)>0){prRef=Number(hit.precio_unidad);uMed=hit.unidad_medida||"";}}}const lineas=[it.nombre||""];const uNorm=normTextoBusqueda(uMed);if((uNorm==="kg"||uNorm==="kilo"||uNorm==="kilos"||uNorm==="l"||uNorm==="litro"||uNorm==="litros")&&prRef>150&&pr>0&&pr<100){prRef=prRef/1000;}const admitePeso=/^(kg|kilo|kilos|l|litro|litros|g|gr|gramos|ml|100\s*g|100\s*ml)$/.test(uNorm);if(!esProdCatalogo&&prRef>0&&admitePeso){const pm=obtenerPesoMedioIngrediente(it.nombre,uMed);let mult=1;if(uNorm==="g"||uNorm==="gr"||uNorm==="gramos"||uNorm==="ml")mult=1000;else if(/^100\s*(g|ml)$/.test(uNorm))mult=10;const costeMedio=(prRef*mult)*pm.factor;if(costeMedio>0)lineas.push("Precio aprox. según peso de "+pm.etiqueta+": "+costeMedio.toFixed(2).replace(".",",")+" €");}else if(pr>0){lineas.push("Precio aprox. unidad: "+pr.toFixed(2).replace(".",",")+" €");}if(prRef>0)lineas.push("Precio referencia: "+prRef.toFixed(2).replace(".",",")+" €/"+(uMed||"kg/L"));window.__mcTextoBtnAviso="Cerrar";alert(lineas.join("\n"));}
+    function construirHtmlItems(){if(cesta.length===0)return"<p style='color:#64748b;font-size:13px;'>Tu carrito está vacío.</p>";return cesta.map((it,i)=>{const orig=Array.isArray(it.origenes)?it.origenes:[];const nR=orig.filter(o=>o.startsWith("🍲")).length;let tO="Productos";if(orig.includes("✍️ Manual"))tO="Manual";else if(orig.includes("🥫 Despensa"))tO="Despensa";else if(nR===1)tO="1 receta";else if(nR>1)tO=`${nR} recetas`;const sg=obtenerSiglaSuperCesta(it.supermercado);const bS=sg?`<span style="display:inline-block;background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:10px;padding:1px 5px;border-radius:4px;margin-right:4px;">${sg}</span>`:"";const cT=`${it.cantidad||1}${it.unidad&&it.unidad!=="ud"?" "+it.unidad:""}`;return`<div class="cesta-item" style="gap:6px;align-items:center;"><div style="flex:1;min-width:0;"><div onclick="mostrarDetalleItemCesta(${i})" title="${(it.nombre||"").replace(/"/g,"&quot;")}" style="font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">${it.nombre}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${bS}${tO}</div></div><div style="display:flex;align-items:center;gap:3px;flex-shrink:0;"><button type="button" onclick="ajustarCantidadCesta(${i},-1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">−</button><button type="button" onclick="editarCantidadCestaDirecta(${i})" style="min-width:32px;height:24px;padding:0 5px;border:1px solid #e2e8f0;background:#fff;border-radius:5px;font-size:11.5px;font-weight:800;color:#0f172a;cursor:pointer;">${cT}</button><button type="button" onclick="ajustarCantidadCesta(${i},1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">+</button></div><button type="button" onclick="eliminarItemCesta(${i})" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">🗑️</button></div>`;}).join("");}
 
     window.__mcCompKey = "";
     window.__mcCompHtml = "";
@@ -2256,7 +2276,7 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         document.getElementById("avisoDespensaPanel").innerHTML = construirHtmlAvisoDespensa();
         document.getElementById("listaCestaPanel").innerHTML = construirHtmlItems();
     }
-    const listaSupersBase = ["Ahorramas", "Alcampo", "Aldi", "Carrefour", "Dia", "El Corte Inglés", "Lidl", "Mercadona"];
+    const listaSupersBase = ["Ahorramas", "Alcampo", "Aldi", "Carrefour", "Dia", "El Corte Inglés", "Mercadona"];
 
     function renderizarVentanasTicketsCompra() {
         const contTickets = document.getElementById("ticketsPorSuperContainer");
@@ -2296,6 +2316,29 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         }).join("");
     }
 
+    function detectarZonaDespensa(item) {
+        if (!item) return "resto";
+        const sec = normTextoBusqueda(item.seccion || "");
+        const nom = normTextoBusqueda(item.nombre || item.producto || "");
+        const todo = " " + sec + " " + nom + " ";
+        const kwCong = ["congelad", "ultracongelad", "helado", "hielo", "all seasons", "golden seafood"];
+        if (kwCong.some(k => todo.includes(k))) return "congelado";
+
+        const kwNoFresco = [" lata", "latas", "conserva", "tarro", "bote", "frito", "triturado", "aceite", "vinagre", "seco", "molido", "rallado", "tostado", "sopa", "caldo", "pastilla", "deshidratad", "polvo", "patatas", "snack"];
+        const esNoFresco = kwNoFresco.some(k => (" " + nom + " ").includes(k));
+
+        const kwSecFresco = ["fruta", "verdura", "fresc", "carnic", "pescad", "hortaliza", "charcut", "queso", "lacteo", "yogur", "huevo", "panader"];
+        if (!esNoFresco && kwSecFresco.some(k => sec.includes(k))) return "perecedero";
+
+        if (!esNoFresco && typeof window.mcEsProductoFresco === "function" && window.mcEsProductoFresco({ producto: item.nombre || "", seccion: item.seccion || "" })) {
+            return "perecedero";
+        }
+        const kwNomFresco = ["seta", "champinon", "perejil", "ajo", "tomate", "cebolla", "patata", "pimiento", "calabacin", "zanahoria", "lechuga", "limon", "naranja", "manzana", "platano", "leche fresca", "yogur", "kefir", "nata fresca", "queso fresco", "queso", "requeson", "mantequilla", "margarina", "jamon", "pechuga de pavo", "fiambre", "chorizo", "salchichon", "lomo", "bacon", "beicon", "panceta", "salchicha", "hamburguesa", "carne", "filete", "pechuga", "muslo", "contramuslo", "alitas", "solomillo", "entrecot", "chuleton", "ternera", "cerdo", "pollo", "pavo", "cordero", "conejo", "merluza", "salmon", "bacalao", "dorada", "lubina", "sardina", "boqueron", "gamba", "langostino", "calamar", "sepia", "pulpo", "mejillon", "almeja", "huevo", "pan de molde", "barra de pan"];
+        if (!esNoFresco && kwNomFresco.some(k => (" " + nom + " ").includes(k))) return "perecedero";
+
+        return "resto";
+    }
+
     function abrirModalFinalizarCompra() {
         if (cesta.length === 0) { alert("Tu carrito activo está vacío."); return; }
 
@@ -2312,13 +2355,38 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
             supers.map(s => `<option value="${s}">${s}</option>`).join("") +
             `<option value="Otro supermercado">Otro supermercado</option>`;
 
-        function renderizarListaRepartoCompra(supersPrevios = {}) {
-            contenedorReparto.innerHTML = cesta.map((it, idx) => `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; padding:5px 0; border-bottom:1px solid #e2e8f0;">
+        window.mcEstiloZonaBtn = function(z) {
+            if (z === "perecedero") return { txt: "🥬 Fresco", bg: "#dcfce7", bd: "#86efac", col: "#166534" };
+            if (z === "congelado") return { txt: "🧊 Congelado", bg: "#dbeafe", bd: "#93c5fd", col: "#1e40af" };
+            return { txt: "🥫 Despensa", bg: "#fef3c7", bd: "#fcd34d", col: "#92400e" };
+        };
+        window.mcRotarZonaCompra = function(btn) {
+            const orden = ["perecedero", "congelado", "resto"];
+            const actual = btn.dataset.zona || "resto";
+            const sig = orden[(orden.indexOf(actual) + 1) % orden.length];
+            btn.dataset.zona = sig;
+            const est = window.mcEstiloZonaBtn(sig);
+            btn.textContent = est.txt;
+            btn.style.background = est.bg;
+            btn.style.borderColor = est.bd;
+            btn.style.color = est.col;
+            const inp = btn.parentElement?.querySelector(".select-zona-item");
+            if (inp) inp.value = sig;
+        };
+
+        function renderizarListaRepartoCompra(supersPrevios = {}, zonasPrevias = {}) {
+            contenedorReparto.innerHTML = cesta.map((it, idx) => {
+                const zDef = zonasPrevias[idx] || detectarZonaDespensa(it);
+                const est = window.mcEstiloZonaBtn(zDef);
+                return `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; padding:5px 0; border-bottom:1px solid #e2e8f0;">
                     <span onclick="alert(this.dataset.full)" data-full="${(it.nombre || "").replace(/"/g, "&quot;")}${it.cantidad ? " (" + it.cantidad + " " + (it.unidad || "ud") + ")" : ""}" style="flex:1; min-width:0; white-space:nowrap; overflow-x:auto; text-overflow:ellipsis; cursor:pointer; font-weight:600; color:#0f172a; text-decoration:underline dotted #94a3b8;" title="${(it.nombre || "").replace(/"/g, "&quot;")}">${it.nombre}</span>
-                    <select class="select-super-item" data-idx="${idx}" style="padding:3px 5px; font-size:11px; border-radius:4px; max-width:128px; flex-shrink:0;">${opcionesMini}</select>
-                    <button type="button" class="btn-quitar-item-compra" data-idx="${idx}" title="Quitar de la cesta" style="padding:3px 6px; font-size:11px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:4px; cursor:pointer; flex-shrink:0;">🗑️</button>
-                </div>`).join("");
+                    <input type="hidden" class="select-zona-item" data-idx="${idx}" value="${zDef}">
+                    <button type="button" data-zona="${zDef}" onclick="window.mcRotarZonaCompra(this)" title="Pulsa para cambiar entre Fresco, Congelado y Despensa" style="padding:3px 6px; font-size:10.5px; font-weight:700; border-radius:6px; background:${est.bg}; border:1px solid ${est.bd}; color:${est.col}; white-space:nowrap; cursor:pointer; flex-shrink:0;">${est.txt}</button>
+                    <select class="select-super-item" data-idx="${idx}" style="padding:3px 4px; font-size:10.5px; border-radius:4px; max-width:102px; flex-shrink:0;">${opcionesMini}</select>
+                    <button type="button" class="btn-quitar-item-compra" data-idx="${idx}" title="Quitar de la cesta" style="padding:3px 5px; font-size:11px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:4px; cursor:pointer; flex-shrink:0;">🗑️</button>
+                </div>`;
+            }).join("");
 
             contenedorReparto.querySelectorAll(".select-super-item").forEach(sel => {
                 const i = parseInt(sel.dataset.idx, 10);
@@ -2327,7 +2395,11 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
                 else if (selectPrincipal.value) sel.value = selectPrincipal.value;
                 sel.addEventListener("change", () => {
                     const elegidos = [...new Set([...document.querySelectorAll(".select-super-item")].map(s => s.value).filter(Boolean))];
-                    selectPrincipal.value = elegidos.length === 1 ? elegidos[0] : "";
+                    if (elegidos.length === 1) {
+                        selectPrincipal.value = elegidos[0];
+                    } else if (!selectPrincipal.value && elegidos.length > 1) {
+                        selectPrincipal.value = "";
+                    }
                     renderizarVentanasTicketsCompra();
                 });
             });
@@ -2336,10 +2408,16 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
                 btn.addEventListener("click", () => {
                     const idxDel = parseInt(btn.dataset.idx, 10);
                     const prevMap = {};
+                    const prevZonas = {};
                     contenedorReparto.querySelectorAll(".select-super-item").forEach(s => {
                         const oldIdx = parseInt(s.dataset.idx, 10);
                         if (oldIdx < idxDel) prevMap[oldIdx] = s.value;
                         else if (oldIdx > idxDel) prevMap[oldIdx - 1] = s.value;
+                    });
+                    contenedorReparto.querySelectorAll(".select-zona-item").forEach(z => {
+                        const oldIdx = parseInt(z.dataset.idx, 10);
+                        if (oldIdx < idxDel) prevZonas[oldIdx] = z.value;
+                        else if (oldIdx > idxDel) prevZonas[oldIdx - 1] = z.value;
                     });
                     cesta.splice(idxDel, 1);
                     if (typeof guardarCesta === "function") guardarCesta();
@@ -2349,16 +2427,17 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
                         alert("Has quitado todos los productos de la cesta.");
                         return;
                     }
-                    renderizarListaRepartoCompra(prevMap);
+                    renderizarListaRepartoCompra(prevMap, prevZonas);
                     renderizarVentanasTicketsCompra();
                 });
             });
         }
         renderizarListaRepartoCompra();
         const elegidosIni = [...new Set([...document.querySelectorAll(".select-super-item")].map(s => s.value).filter(Boolean))];
-        if (elegidosIni.length === 1) selectPrincipal.value = elegidosIni[0];
+        selectPrincipal.value = elegidosIni.length === 1 ? elegidosIni[0] : "";
 
         selectPrincipal.onchange = () => {
+            if (!selectPrincipal.value) return;
             document.querySelectorAll(".select-super-item").forEach(sel => { if (!sel.value) sel.value = selectPrincipal.value; });
             renderizarVentanasTicketsCompra();
         };
@@ -2366,6 +2445,7 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         renderizarVentanasTicketsCompra();
         cerrarPanelCesta();
         document.getElementById("modalCompra").classList.add("open");
+
     }
 
     function cerrarModalCompra() { document.getElementById("modalCompra").classList.remove("open"); }
@@ -2431,8 +2511,12 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
 
         localStorage.setItem("marketchef_historial_carritos_v1", JSON.stringify(historialCarritos));
 
-        cesta.forEach(item => {
-            const zonaItem = normalizarZona(item.zona);
+        const zonasPorIdx = {};
+        document.querySelectorAll("#repartoProductosCompra .select-zona-item").forEach(sel => {
+            zonasPorIdx[parseInt(sel.dataset.idx, 10)] = sel.value;
+        });
+        cesta.forEach((item, idx) => {
+            const zonaItem = normalizarZona(zonasPorIdx[idx] || detectarZonaDespensa(item));
             const unidadItem = item.unidad || "ud";
             const existente = despensa.find(d => normalizar(d.nombre) === normalizar(item.nombre) && normalizarZona(d.zona) === zonaItem);
             if (existente) existente.cantidad = +(existente.cantidad + item.cantidad).toFixed(2);
@@ -2688,8 +2772,13 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
     window.enviarCestaWhatsApp = function() {
         const txt = window.generarTextoCesta();
         if (!txt) return;
-        const base = "https://wa.me" + "?text=";
-        window.open(base + encodeURIComponent(txt), "_blank");
+        const url = "https://wa.me" + "?text=" + encodeURIComponent(txt);
+        try {
+            if (window.history && window.history.pushState) {
+                window.history.pushState({ mcWa: true }, "", window.location.href);
+            }
+        } catch (_) {}
+        window.location.href = url;
     };
     window.copiarCestaTexto = function() {
         const txt = window.generarTextoCesta();
@@ -2765,8 +2854,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261230c"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261230c"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261231c"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261231c"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -3372,7 +3461,7 @@ document.addEventListener("click", function (e) {
   }, true);
 })();
 </script>
-<script src="comparar_super.js?v=20261230c"></script>
+<script src="comparar_super.js?v=20261231c"></script>
 <script>
 (function(){
   window.__mcTabAntesAyuda = null;
