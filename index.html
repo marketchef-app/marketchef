@@ -758,8 +758,9 @@
     <li>Desplázate por la lista de productos presentados y pulsa sobre “Añadir al carrito” para incorporarlo al carrito activo. Lo verás abajo del todo a la izquierda. Si pulsas en “Ver” se abre una ventana con los productos que hayas incorporado.</li>
     <li>Añade al carrito los productos que necesites completar además de los que ya enviaste desde las recetas.</li>
     <li>Si un producto está en la Despensa verás que en tu carrito activo aparece Ya en despensa (no añadidos al carrito) y te da la opción de añadirlo al carrito pulsando +comprar en verde.</li>
-    <li>Dentro de la ventana del carrito activo tienes varias opciones: Vaciar carrito, Ocultar, eliminar uno o varios productos, aumentar o disminuir unidades de un producto (− 1 +), + Añadir producto manualmente, enviar a WhatsApp la lista de la compra del carrito o copiar, y Finalizar compra y guardar ticket una vez hayas realizado la compra.</li>
-    <li>Cuando pulsas “Finalizar compra y guardar ticket” se abre una ventana para Registrar la compra realizada y ahí puedes poner la fecha de compra y el importe del ticket.</li>
+    <li>Si pulsas sobre el nombre de cualquier producto o ingrediente dentro del carrito activo se abre una ventanita con su nombre completo, el precio aproximado por unidad (o calculado según peso medio si procede de una receta) y su precio de referencia por kg o litro.</li>
+    <li>En la cabecera fija superior del carrito activo tienes todas las acciones a mano: Vaciar carrito, Ocultar, + Añadir producto manual (no en catálogo) y la fila rápida con Finalizar y guardar ticket, WhatsApp (al pulsar Atrás vuelves directo a MarketChef) y Copiar; además, en cada línea puedes ajustar unidades (− 1 +) o eliminar artículos.</li>
+    <li>Cuando pulsas “Finalizar y guardar ticket” se abre la ventana Registrar compra realizada: cada producto aparece clasificado automáticamente con su etiqueta rotativa (🥬 Fresco, 🧊 Congelado o 🥫 Despensa) —que puedes cambiar con un toque si lo prefieres—, el selector de supermercado, la fecha de compra y el importe real del ticket.</li>
     <li>Esto es importante porque por cada compra que registres se añaden los importes a &lt;Mis carritos&gt; y así podrás tener lo que llevas gastado en total y por cada supermercado donde hayas realizado la compra. El carrito activo se pone a cero hasta que vuelvas a añadir productos.</li>
   </ol>
 
@@ -1295,7 +1296,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261231c");
+                const res = await fetch(ruta + "?v=20261231d");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1305,7 +1306,7 @@
     async function fetchJsonConCache(url) {
         try {
             if ("caches" in window) {
-                const cache = await caches.open("marketchef-datos-20261231c");
+                const cache = await caches.open("marketchef-datos-20261231d");
                 const hit = await cache.match(url);
                 if (hit) return await hit.json();
                 const res = await fetch(url);
@@ -1321,7 +1322,7 @@
 
     async function cargarCatalogoProgresivo() {
         try {
-            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261231c");
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261231d");
             const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
             if (!entradas.length) throw new Error("Sin manifest");
 
@@ -1337,7 +1338,7 @@
 
             entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
             const primero = entradas[0];
-            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261231c");
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261231d");
             if (Array.isArray(dataIni)) {
                 productos = dataIni;
                 document.getElementById("badgeSuper").textContent = productos.length;
@@ -1348,7 +1349,7 @@
             const restantes = entradas.slice(1);
             setTimeout(async () => {
                 const lotes = await Promise.all(
-                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261231c").catch(() => []))
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261231d").catch(() => []))
                 );
                 const extras = lotes.flat().filter(Boolean);
                 if (extras.length) {
@@ -1383,14 +1384,14 @@
             document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261231c")
-            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261231c", "recetas_cocina.json"]));
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261231d")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261231d", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
             filtrarRecetas();
         } else {
-            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261231c";
+            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261231d";
         }
     }
 
@@ -2854,8 +2855,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261231c"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261231c"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261231d"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261231d"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -3461,7 +3462,7 @@ document.addEventListener("click", function (e) {
   }, true);
 })();
 </script>
-<script src="comparar_super.js?v=20261231c"></script>
+<script src="comparar_super.js?v=20261231d"></script>
 <script>
 (function(){
   window.__mcTabAntesAyuda = null;
