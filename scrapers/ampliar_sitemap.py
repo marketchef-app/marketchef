@@ -9,12 +9,34 @@ ARCHIVO_JSON = "web/recetas_cocina_limpias.json"
 HOST = "www." + "directoalpaladar" + ".com"
 BASE_URL = "https://" + HOST
 SITEMAP_INDEX = BASE_URL + "/sitemap" + "_index.xml"
-MAX_RECETAS_NUEVAS = 700
+MAX_RECETAS_NUEVAS = 1200
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept-Language": "es-ES,es;q=0.9",
 }
+
+EXCLUSIONES_ASIATICAS = (
+    "asiatic", "china", "chino", "chinos", "chinas", "japones", "japonesa", "japon",
+    "sushi", "ramen", "udon", "soba", "gyoza", "dim sum", "bao", "wok", "teriyaki",
+    "yakisoba", "tempura", "miso", "tofu", "kimchi", "corean", "tailandes", "pad thai",
+    "vietnam", "pho", "curry", "curri", "tandoori", "tikka", "masala", "naan",
+    "samosa", "biryani", "pakora", "chutney", "korma", "vindaloo", "dahl",
+    "indu", "india", "indio", "salsa de soja", "hoisin", "edamame", "wasabi",
+    "matcha", "mochi", "dorayaki", "takoyaki", "okonomiyaki", "katsu", "tonkatsu",
+    "satay", "laksa", "nasi", "char siu", "chop suey", "chow mein", "wanton", "wonton"
+)
+
+def es_excluida(texto):
+    t = texto.lower()
+    return any(p in t for p in EXCLUSIONES_ASIATICAS)
+
+def limpiar_texto_reglas(t):
+    t = re.sub(r"https?://\S+|\bEn\s*\|\s*\[.*?\]\(.*?\)|^#+\s*", "", t)
+    t = re.sub(r"\b(count|cdta\.?|cdtas\.?|cda\.?|cdas\.?|tablespoons?|teaspoons?|cups?|cloves?|pinch)\b", "", t, flags=re.I)
+    t = re.sub(r"\bfabas\b", "fabes", t, flags=re.I)
+    t = re.sub(r"\basturianas\b|directo\s*al\s*paladar|dicerto", "", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip()
 
 def obtener_contenido(url):
     req = urllib.request.Request(url, headers=HEADERS)
@@ -34,7 +56,7 @@ def limpiar_pasos(pasos_raw):
     for p in pasos_raw:
         texto = p.get("text", "") if isinstance(p, dict) else str(p)
         texto = BeautifulSoup(texto, "html.parser").get_text(" ", strip=True)
-        texto = re.sub(r"\s+", " ", texto).strip()
+        texto = limpiar_texto_reglas(texto)
         if len(texto) > 10:
             pasos_limpios.append(texto)
     return pasos_limpios
@@ -53,7 +75,7 @@ def extraer_receta(url):
             for item in items:
                 tipo = item.get("@type")
                 if tipo == "Recipe" or (isinstance(tipo, list) and "Recipe" in tipo):
-                    titulo = item.get("name", "").strip()
+                    titulo = limpiar_texto_reglas(item.get("name", "").strip())
                     ings_raw = item.get("recipeIngredient", [])
                     ingredientes = []
                     for i in ings_raw:
@@ -161,14 +183,14 @@ def main():
 
     candidatos = []
     # Revisa desde los más recientes hacia atrás (hasta 10 archivos XML)
-    for sm_url in sitemaps[:35]:
+    for sm_url in sitemaps[:120]:
         try:
             sm_xml = obtener_contenido(sm_url)
             urls_sm = re.findall(r"<loc>(https?://[^<]+)</loc>", sm_xml)
             nuevas_en_sm = 0
             for u in urls_sm:
                 u = u.strip()
-                if u not in urls_existentes and any(p in u for p in prefijos_recetas):
+                if u not in urls_existentes and not es_excluida(u) and any(p in u for p in prefijos_recetas):
                     candidatos.append(u)
                     urls_existentes.add(u)
                     nuevas_en_sm += 1
@@ -186,7 +208,8 @@ def main():
             break
         try:
             receta = extraer_receta(url)
-            if receta and receta["titulo"].strip().lower() not in titulos_existentes:
+            texto_chk = receta["titulo"] + " " + " ".join(x["original"] for x in receta["ingredientes"])
+            if receta and not es_excluida(texto_chk) and receta["titulo"].strip().lower() not in titulos_existentes:
                 recetas.append(receta)
                 titulos_existentes.add(receta["titulo"].strip().lower())
                 anadidas += 1
