@@ -1296,7 +1296,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261231d");
+                const res = await fetch(ruta + "?v=20270101e");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1322,7 +1322,7 @@
 
     async function cargarCatalogoProgresivo() {
         try {
-            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261231d");
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20270101e");
             const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
             if (!entradas.length) throw new Error("Sin manifest");
 
@@ -1338,7 +1338,7 @@
 
             entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
             const primero = entradas[0];
-            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261231d");
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20270101e");
             if (Array.isArray(dataIni)) {
                 productos = dataIni;
                 document.getElementById("badgeSuper").textContent = productos.length;
@@ -1349,7 +1349,7 @@
             const restantes = entradas.slice(1);
             setTimeout(async () => {
                 const lotes = await Promise.all(
-                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261231d").catch(() => []))
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20270101e").catch(() => []))
                 );
                 const extras = lotes.flat().filter(Boolean);
                 if (extras.length) {
@@ -1384,14 +1384,14 @@
             document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261231d")
-            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261231d", "recetas_cocina.json"]));
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20270101e")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20270101e", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
             filtrarRecetas();
         } else {
-            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261231d";
+            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20270101e";
         }
     }
 
@@ -2855,8 +2855,8 @@ window.mcCoincideTerminoProd = function(nombreNorm, pal) {
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261231d"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261231d"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20270101e"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20270101e"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -3462,7 +3462,7 @@ document.addEventListener("click", function (e) {
   }, true);
 })();
 </script>
-<script src="comparar_super.js?v=20261231d"></script>
+<script src="comparar_super.js?v=20270101e"></script>
 <script>
 (function(){
   window.__mcTabAntesAyuda = null;
